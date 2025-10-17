@@ -1,0 +1,43 @@
+async function sendMessage(event) {
+    event.preventDefault();
+
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const message = document.getElementById('message').value.trim();
+    const statusEl = document.getElementById('status');
+
+    // Clear previous status
+    statusEl.textContent = '';
+    statusEl.className = '';
+
+    // Basic validation
+    if (!name || !email || !message) {
+        statusEl.textContent = 'Please fill all fields.';
+        statusEl.className = 'error';
+        return;
+    }
+
+    try {
+        const res = await fetch('/send-message', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ name, email, message })
+        });
+
+        const data = await res.json();
+
+        if (data.status === 'ok') {
+            statusEl.textContent = '✅ Message sent successfully!';
+            statusEl.className = 'success';
+            document.getElementById('contactForm').reset();
+        } else {
+            statusEl.textContent = '❌ Error: ' + (data.error || 'unknown');
+            statusEl.className = 'error';
+        }
+    } catch (err) {
+        statusEl.textContent = '❌ Network or server error.';
+        statusEl.className = 'error';
+    }
+}
